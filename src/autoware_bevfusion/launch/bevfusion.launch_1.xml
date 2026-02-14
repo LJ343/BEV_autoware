@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="use_sim_time" default="false"/> 
+  <arg name="log_level" default="info"/>
+  <arg name="build_only" default="false"/>
+
+  <arg name="model_path" default="src/autoware_bevfusion/data"/>
+  <arg name="config_path" default="$(find-pkg-share autoware_bevfusion)/config"/>
+  <arg name="model_name" default="bevfusion_camera_lidar"/>
+
+  <arg name="model_param_path" default="$(var config_path)/$(var model_name).param.yaml"/>
+  <arg name="ml_package_param_path" default="$(var config_path)/ml_package_$(var model_name).param.yaml"/>
+  <arg name="class_remapper_param_path" default="$(var config_path)/detection_class_remapper.param.yaml"/>
+  <arg name="common_param_path" default="$(var config_path)/common_bevfusion.param.yaml"/>
+
+  
+
+  <arg name="source_topic_img0" default="/miivii_gmsl/image0"/>
+  <arg name="source_info_img0" default="/miivii_gmsl/camera_info0"/>
+
+  <arg name="source_topic_img4" default="/miivii_gmsl/image4"/>
+  <arg name="source_info_img4" default="/miivii_gmsl/camera_info4"/>
+
+  <arg name="source_topic_img5" default="/miivii_gmsl/image5"/>
+  <arg name="source_info_img5" default="/miivii_gmsl/camera_info5"/>
+
+  <arg name="source_topic_img6" default="/miivii_gmsl/image6"/>
+  <arg name="source_info_img6" default="/miivii_gmsl/camera_info6"/>
+
+  <arg name="source_topic_img7" default="/miivii_gmsl/image7"/>
+  <arg name="source_info_img7" default="/miivii_gmsl/camera_info7"/>
+
+  <node pkg="sensor_data_preprocessor" exec="calibration_publisher" name="calibration_publisher" output="screen">
+      <param name="use_sim_time" value="$(var use_sim_time)"/>
+  </node>
+
+  <node pkg="sensor_data_preprocessor" exec="point_receiver_node" name="point_receiver_node" output="screen">
+      <param name="use_sim_time" value="$(var use_sim_time)"/>
+  </node>
+
+  <arg name="input/pointcloud" default="/merged/pointcloud"/>
+
+  <node pkg="autoware_bevfusion" exec="autoware_bevfusion_node" name="bevfusion" output="screen" args="--ros-args --log-level $(var log_level)">
+    
+    <param name="use_sim_time" value="$(var use_sim_time)"/>
+
+    <remap from="/input/pointcloud" to="$(var input/pointcloud)"/>
+    
+    <param from="$(var model_param_path)" allow_substs="true"/>
+    <param from="$(var ml_package_param_path)" allow_substs="true"/>
+    <param from="$(var class_remapper_param_path)"/>
+    <param from="$(var common_param_path)"/>
+
+    <remap from="/input/camera_info0" to="$(var source_info_img0)"/>
+    <remap from="/input/image0" to="$(var source_topic_img0)"/>
+
+    <remap from="/input/camera_info1" to="$(var source_info_img4)"/>
+    <remap from="/input/image1" to="$(var source_topic_img4)"/>
+
+    <remap from="/input/camera_info2" to="$(var source_info_img5)"/>
+    <remap from="/input/image2" to="$(var source_topic_img5)"/>
+
+    <remap from="/input/camera_info3" to="$(var source_info_img6)"/>
+    <remap from="/input/image3" to="$(var source_topic_img6)"/>
+
+    <remap from="/input/camera_info4" to="$(var source_info_img7)"/>
+    <remap from="/input/image4" to="$(var source_topic_img7)"/>
+
+    <param name="build_only" value="$(var build_only)"/>
+  </node>
+
+</launch>

@@ -1,0 +1,22 @@
+/**:
+  ros__parameters:
+    # modality
+    sensor_fusion: true
+    # non-network params
+    max_camera_lidar_delay: 0.12
+    # plugins
+    plugins_path: $(find-pkg-share autoware_tensorrt_plugins)/plugins/libautoware_tensorrt_plugins.so
+    # network
+    trt_precision: fp16
+    cloud_capacity: 1000000
+    onnx_path: "$(var model_path)/bevfusion_camera_lidar.onnx"
+    engine_path: "$(var model_path)/bevfusion_camera_lidar.engine"
+    # pre-process params
+    densification_num_past_frames: 0
+    densification_world_frame_id: base_link
+    # post-process params
+    circle_nms_dist_threshold: 0.2 # 中心点距离阈值 0.5 中心点距离小于这个值（0.5米），离得太近了，可能是同一个物体
+    iou_nms_search_distance_2d: 10.0 # IoU 搜索半径 如果两个框的中心点距离超过 10 米，就根本不计算 IoU，直接认为它们不重叠。
+    iou_nms_threshold: 0.25 # IoU 阈值 0.1  如果两个框的 BEV（鸟瞰图）重叠面积 超过 10% (0.1)，系统就认为它们是同一个物体，然后删掉分数低的那个
+    yaw_norm_thresholds: [0.3, 0.3, 0.3, 0.3, 0.0] # 偏航角阈值 判断两个框是否重复时，除了看重叠面积（IoU），有时还要看**朝向（Yaw）**是否一致。
+    score_threshold: 0.15 # 置信度阈值 0.2

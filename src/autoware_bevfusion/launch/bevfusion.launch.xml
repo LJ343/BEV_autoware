@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="input/pointcloud" default="/merged/pointcloud"/>
+  <arg name="log_level" default="info"/>
+  <arg name="build_only" default="false"/>
+
+  <arg name="model_path" default="src/autoware_bevfusion/data"/>
+
+  <arg name="config_path" default="$(find-pkg-share autoware_bevfusion)/config"/>
+  <arg name="model_name" default="bevfusion_camera_lidar"/>
+  
+  <arg name="model_param_path" default="$(var config_path)/$(var model_name).param.yaml"/>
+  <arg name="ml_package_param_path" default="$(var config_path)/ml_package_$(var model_name).param.yaml"/>
+  <arg name="class_remapper_param_path" default="$(var config_path)/detection_class_remapper.param.yaml"/>
+  <arg name="common_param_path" default="$(var config_path)/common_bevfusion.param.yaml"/>
+
+  <!-- <arg name="source_topic_img0" default="/miivii_gmsl/image0/undistorted/resized"/>
+  <arg name="source_topic_img4" default="/miivii_gmsl/image4/undistorted"/>
+  <arg name="source_topic_img5" default="/miivii_gmsl/image5/undistorted"/>
+  <arg name="source_topic_img6" default="/miivii_gmsl/image6/undistorted"/>
+  <arg name="source_topic_img7" default="/miivii_gmsl/image7/undistorted"/> -->
+  <arg name="source_topic_img0" default="/miivii_gmsl/image0/resized"/>
+   <!-- <arg name="source_info_img0" default="/miivii_gmsl/camera_info0/resized"/> -->
+  <arg name="source_info_img0" default="/miivii_gmsl/camera_info0/resized"/>
+
+  <!-- <arg name="source_topic_img4" default="/miivii_gmsl/image4"/>
+  <arg name="source_info_img4" default="/miivii_gmsl/camera_info4"/>
+
+  <arg name="source_topic_img5" default="/miivii_gmsl/image5"/>
+  <arg name="source_info_img5" default="/miivii_gmsl/camera_info5"/>
+
+  <arg name="source_topic_img6" default="/miivii_gmsl/image6"/>
+  <arg name="source_info_img6" default="/miivii_gmsl/camera_info6"/>
+
+  <arg name="source_topic_img7" default="/miivii_gmsl/image7"/>
+  <arg name="source_info_img7" default="/miivii_gmsl/camera_info7"/> -->
+  <arg name="source_topic_img4" default="/miivii_gmsl/image4/resized"/>
+  <arg name="source_info_img4" default="/miivii_gmsl/camera_info4/resized"/>
+
+  <arg name="source_topic_img5" default="/miivii_gmsl/image5/resized"/>
+  <arg name="source_info_img5" default="/miivii_gmsl/camera_info5/resized"/>
+
+  <arg name="source_topic_img6" default="/miivii_gmsl/image6/resized"/>
+  <arg name="source_info_img6" default="/miivii_gmsl/camera_info6/resized"/>
+
+  <arg name="source_topic_img7" default="/miivii_gmsl/image7/resized"/>
+  <arg name="source_info_img7" default="/miivii_gmsl/camera_info7/resized"/>
+
+  <!-- <arg name="source_info_img0" default="/camera/camera0/camera_info"/>
+  <arg name="source_info_img4" default="/camera/camera4/camera_info"/>
+  <arg name="source_info_img5" default="/camera/camera5/camera_info"/>
+  <arg name="source_info_img6" default="/camera/camera6/camera_info"/>
+  <arg name="source_info_img7" default="/camera/camera7/camera_info"/> -->
+
+  <!-- <node pkg="sensor_data_preprocessor" exec="image_resizer" name="image_resizer_0" output="screen">
+      <param name="use_sim_time" value="true"/>
+      <param name="input_topic" value="/miivii_gmsl/image0"/>
+      <param name="output_topic" value="$(var source_topic_img0)"/>
+  </node>
+
+  <node pkg="sensor_data_preprocessor" exec="calibration_publisher" name="calibration_publisher" output="screen">
+      <param name="use_sim_time" value="true"/>
+  </node> -->
+
+  <node pkg="autoware_bevfusion" exec="autoware_bevfusion_node" name="bevfusion" output="screen" args="--ros-args --log-level $(var log_level)">
+    
+    <remap from="/input/pointcloud" to="$(var input/pointcloud)"/>
+    
+    <param from="$(var model_param_path)" allow_substs="true"/>
+    <param from="$(var ml_package_param_path)" allow_substs="true"/>
+    <param from="$(var class_remapper_param_path)"/>
+    <param from="$(var common_param_path)"/>
+
+    <remap from="/input/camera_info0" to="$(var source_info_img0)"/>
+    <remap from="/input/image0" to="$(var source_topic_img0)"/>
+
+    <remap from="/input/camera_info1" to="$(var source_info_img4)"/>
+    <remap from="/input/image1" to="$(var source_topic_img4)"/>
+
+    <remap from="/input/camera_info2" to="$(var source_info_img5)"/>
+    <remap from="/input/image2" to="$(var source_topic_img5)"/>
+
+    <remap from="/input/camera_info3" to="$(var source_info_img6)"/>
+    <remap from="/input/image3" to="$(var source_topic_img6)"/>
+
+    <remap from="/input/camera_info4" to="$(var source_info_img7)"/>
+    <remap from="/input/image4" to="$(var source_topic_img7)"/>
+
+    <param name="build_only" value="$(var build_only)"/>
+  </node>
+
+</launch>
